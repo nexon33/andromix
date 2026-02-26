@@ -1,0 +1,16 @@
+pub mod agent_teams;
+pub mod audio;
+pub mod auth;
+pub mod code_mode;
+pub mod config;
+pub mod error;
+pub mod hardware_acceleration;
+pub mod inter_session;
+pub mod mcp_integration;
+pub mod notification;
+pub mod paths;
+pub mod polyglot_integration;
+pub mod research;
+pub mod shared_bus;
+pub mod task_board;
+pub mod types;

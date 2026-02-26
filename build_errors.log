@@ -1,0 +1,12 @@
+   Compiling rustls v0.23.36
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling regex-automata v0.4.14
+   Compiling unicode-width v0.1.14
+error: failed to run custom build command for `zstd-sys v2.0.16+zstd.1.5.7`
+
+Caused by:
+  could not execute process `/data/data/com.termux/files/home/andromix/target/debug/build/zstd-sys-92613790078640ea/build-script-build` (never executed)
+
+Caused by:
+  Text file busy (os error 26)
+warning: build failed, waiting for other jobs to finish...

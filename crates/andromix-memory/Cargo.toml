@@ -1,0 +1,77 @@
+[package]
+name = "andromix-memory"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+# Core async runtime
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time"] }
+futures = { workspace = true }
+
+# Serialization and data handling
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+bincode = "1.3"
+rmp-serde = "1.1"  # MessagePack for compact serialization
+zstd = "0.13"      # High-performance compression
+
+# Memory mapping and storage
+memmap2 = "0.9"
+tempfile = { workspace = true }
+
+# Concurrent data structures
+dashmap = "5.5"
+parking_lot = "0.12"
+crossbeam = "0.8"
+tokio-util = "0.7"
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Hashing and indexing
+blake3 = "1.5"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+
+# Text processing and tokenization
+tiktoken-rs = "0.5"  # OpenAI tokenizer
+unicode-segmentation = "1.11"
+regex = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# UUID for unique identifiers
+uuid = { workspace = true, features = ["v4", "fast-rng", "serde"] }
+chrono = { workspace = true, features = ["serde"] }
+
+# Database for structured storage
+rusqlite = { version = "0.31", features = ["bundled", "modern_sqlite"] }
+rusqlite_migration = "1.0"
+
+# Memory pool and allocation optimization
+bumpalo = "3.14"
+
+# Thread-local storage optimization
+thread_local = "1.1"
+
+# For polyglot language integration
+tree-sitter = "0.20"
+
+# Additional dependencies for completeness
+hex = "0.4"
+num_cpus = "1.16"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+proptest = "1.4"
+
+[features]
+advanced = []
+
+# [[bench]]
+# name = "memory_benchmarks" 
+# harness = false

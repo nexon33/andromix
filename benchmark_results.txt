@@ -1,0 +1,211 @@
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `fullfp16`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = help: you might have meant: `fp16`
+
+warning: unused import: `core::mem::MaybeUninit`
+    --> patches/gemm-common/src/simd.rs:1826:9
+     |
+1826 |     use core::mem::MaybeUninit;
+     |         ^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `core::ptr`
+    --> patches/gemm-common/src/simd.rs:1827:9
+     |
+1827 |     use core::ptr;
+     |         ^^^^^^^^^
+
+warning: `gemm-common` (lib) generated 3 warnings (run `cargo fix --lib -p gemm-common` to apply 2 suggestions)
+warning: `andromix-core` (lib) generated 1 warning (1 duplicate)
+warning: `gemm-f16` (lib) generated 1 warning (1 duplicate)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> patches/candle-core/src/layout.rs:190:33
+    |
+190 | ...ndex(&self) -> crate::StridedIndex {
+    |         ^^^^^     ^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |         |
+    |         the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+190 |     pub(crate) fn strided_index(&self) -> crate::StridedIndex<'_> {
+    |                                                              ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> patches/candle-core/src/layout.rs:194:34
+    |
+194 | ...ocks(&self) -> crate::StridedBlocks {
+    |         ^^^^^     ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |         |
+    |         the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+194 |     pub(crate) fn strided_blocks(&self) -> crate::StridedBlocks<'_> {
+    |                                                                ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> patches/candle-core/src/quantized/mod.rs:118:13
+    |
+118 |     fn data(&self) -> Result<Cow<[u8]>> {
+    |             ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |             |
+    |             the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+118 |     fn data(&self) -> Result<Cow<'_, [u8]>> {
+    |                                  +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> patches/candle-core/src/safetensors.rs:57:13
+   |
+57 |     fn data(&self) -> Cow<[u8]> {
+   |             ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+   |             |
+   |             the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+57 |     fn data(&self) -> Cow<'_, [u8]> {
+   |                           +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> patches/candle-core/src/safetensors.rs:78:13
+   |
+78 |     fn data(&self) -> Cow<[u8]> {
+   |             ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+   |             |
+   |             the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+78 |     fn data(&self) -> Cow<'_, [u8]> {
+   |                           +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> patches/candle-core/src/tensor.rs:1593:26
+     |
+1593 | ...ndex(&self) -> crate::StridedIndex {
+     |         ^^^^^     ^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |         |
+     |         the lifetime is elided here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1593 |     pub fn strided_index(&self) -> crate::StridedIndex<'_> {
+     |                                                       ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+    --> patches/candle-core/src/tensor.rs:1601:27
+     |
+1601 | ...ks(&self) -> crate::StridedBlocks {
+     |       ^^^^^     ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+     |       |
+     |       the lifetime is elided here
+     |
+     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+     |
+1601 |     pub fn strided_blocks(&self) -> crate::StridedBlocks<'_> {
+     |                                                         ++++
+
+warning: `candle-core` (lib) generated 8 warnings (1 duplicate) (run `cargo fix --lib -p candle-core` to apply 7 suggestions)
+warning: `andromix-api` (lib) generated 1 warning (1 duplicate)
+warning: `andromix-memory` (lib) generated 1 warning (1 duplicate)
+warning: unused import: `candle_core::Tensor`
+  --> crates/andromix-inference/src/scheduler.rs:58:5
+   |
+58 | use candle_core::Tensor;
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Payload`
+ --> crates/andromix-inference/src/encryption.rs:2:27
+  |
+2 |     aead::{Aead, KeyInit, Payload},
+  |                           ^^^^^^^
+
+warning: unused variable: `handle`
+  --> crates/andromix-inference/src/tee.rs:37:41
+   |
+37 | ...nce(&self, handle: &TeeModelHandle, ...
+   |               ^^^^^^ help: if this is intentional, prefix it with an underscore: `_handle`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `input_tensors`
+  --> crates/andromix-inference/src/tee.rs:37:66
+   |
+37 | ...lHandle, input_tensors: Vec<f32>) ->...
+   |             ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_input_tensors`
+
+warning: unused variable: `prompt`
+  --> crates/andromix-inference/src/tee.rs:68:67
+   |
+68 | ...th: &Path, prompt: &str) -> Result<S...
+   |               ^^^^^^ help: if this is intentional, prefix it with an underscore: `_prompt`
+
+warning: field `is_initialized` is never read
+  --> crates/andromix-inference/src/tee.rs:11:5
+   |
+ 9 | pub struct TeeManager {
+   |            ---------- field in this struct
+10 |     // FFI handles to ...
+11 |     is_initialized: bool,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `andromix-tui` (lib) generated 1 warning (1 duplicate)
+warning: `andromix-inference` (lib) generated 7 warnings (1 duplicate) (run `cargo fix --lib -p andromix-inference` to apply 5 suggestions)
+warning: `andromix-tools` (lib) generated 1 warning (1 duplicate)
+warning: `andromix-polyglot` (lib) generated 1 warning (1 duplicate)
+warning: `andromix-router` (lib) generated 1 warning (1 duplicate)
+warning: `andromix-session` (lib) generated 1 warning (1 duplicate)
+warning: unused import: `andromix_api::OllamaClient`
+ --> src/repl.rs:6:5
+  |
+6 | use andromix_api::OllamaClient;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `task_board` is never read
+  --> src/agent.rs:19:5
+   |
+13 | pub struct Agent {
+   |            ----- field in this struct
+...
+19 |     task_board: Arc<TaskBoard>,
+   |     ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `andromix` (lib) generated 3 warnings (1 duplicate) (run `cargo fix --lib -p andromix` to apply 1 suggestion)
+warning: `andromix` (example "benchmark_speed") generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 3.06s
+     Running `target/release/examples/benchmark_speed`
+🚀 Starting Speed Benchmark for Nanbeige4.1-3B Q8...
+⏳ Warming up / Downloading if needed...
+⏱️  Time to first token: 7.998675726s
+<think>
+Weareasked:"Writeashortpoemaboutrustprogramming."Thisisacreativewritingtask.ThepoemshouldbeaboutRustprogramminglanguage.WeneedtocapturetheessenceofRust:itssafetyfeatures,concurrency,ownership,errorhandling,performance,etc.Also,it'sapoem,soitshouldbepoetic,rhyming,andevocative.
+
+First,let'sbrainstormkeythemes:
+-Rustisasystemsprogramminglanguagethatfocusesonsafety,
+
+🏁 Benchmark Complete!
+⏱️  Total Time: 58.500527321s
+🔢 'Tokens' (Events) generated: 100
+🚀 Speed: 1.71 tokens/sec

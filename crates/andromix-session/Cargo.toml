@@ -1,0 +1,15 @@
+[package]
+name = "andromix-session"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+andromix-core = { path = "../andromix-core" }
+andromix-api = { path = "../andromix-api" }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+anyhow = { workspace = true }
+uuid.workspace = true
+dirs.workspace = true
+tracing = "0.1"

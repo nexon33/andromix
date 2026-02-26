@@ -1,0 +1,8 @@
+[build]
+rustflags = ["-C", "target-feature=+neon,+dotprod"]
+
+[target.aarch64-unknown-linux-gnu]
+rustflags = ["-C", "target-feature=+neon,+dotprod"]
+
+[target.aarch64-linux-android]
+rustflags = ["-C", "target-feature=+neon,+dotprod"]

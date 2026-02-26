@@ -1,0 +1,28 @@
+# Rust build (34GB)
+/target/
+
+# LLM models (3.9GB)
+/models/*.gguf
+/models/*.bin
+
+# llama.cpp builds (4.6GB)
+/llama.cpp/build/
+/llama.cpp/build_vulkan/
+
+# Environment & secrets
+.env
+.env.*
+
+# Editor
+.vscode/
+*.swp
+*~
+
+# Rust
+**/*.rs.bk
+*.d
+*.so
+*.dylib
+
+# OS
+.DS_Store

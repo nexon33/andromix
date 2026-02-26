@@ -1,0 +1,135 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/andromix-core",
+    "crates/andromix-api",
+    "crates/andromix-tools",
+    "crates/andromix-tui",
+    "crates/andromix-session",
+    "crates/andromix-macros",
+    "crates/andromix-memory",
+    "crates/andromix-polyglot",
+    "crates/andromix-build-optimizer",
+    "crates/andromix-inference",
+    "crates/andromix-router",
+    "crates/andromix-llama"
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+authors = ["Andromix Contributors"]
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "process", "signal", "io-util", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "http2"] }
+eventsource-stream = "0.2"
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive", "env"] }
+anyhow = "1"
+thiserror = "1"
+globset = "0.4"
+grep-regex = "0.1"
+grep-searcher = "0.1"
+grep-matcher = "0.1"
+ignore = "0.4"
+walkdir = "2"
+crossterm = "0.28"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+termimad = "0.30"
+indicatif = "0.17"
+ratatui = "0.29"
+rand = "0.8"
+tui-textarea = "0.7"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "6"
+tempfile = "3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+async-trait = "0.1"
+which = "6"
+regex = "1.10"
+base64 = "0.22"
+candle-core = "0.8"
+candle-transformers = "0.8"
+candle-nn = "0.8"
+tokenizers = "0.20"
+hf-hub = "0.4"
+sha2 = "0.10"
+crossbeam = "0.8"
+rusqlite = "0.31"
+
+# ── AArch64/Termux compatibility patches ──────────────────────────────────────
+# ug 0.1.0 pulls gemm 0.18.2 which contains fullfp16 NEON inline asm.
+# Termux rustc disables +fullfp16 by default (see .cargo/config.toml).
+# We patch gemm-common locally with the fullfp16 asm block removed.
+[patch.crates-io]
+gemm-common  = { path = "patches/gemm-common" }
+gemm-f16     = { path = "patches/gemm-f16" }
+candle-core  = { path = "patches/candle-core" }
+candle-transformers = { path = "patches/candle-transformers" }
+
+[package]
+name = "andromix"
+version = { workspace = true }
+edition = { workspace = true }
+rust-version = { workspace = true }
+license = { workspace = true }
+authors = { workspace = true }
+
+[lib]
+name = "andromix"
+path = "src/lib.rs"
+
+[[bin]]
+name = "andromix"
+path = "src/main.rs"
+
+[[example]]
+name = "benchmark_speed"
+path = "examples/benchmark_speed.rs"
+
+[dependencies]
+andromix-core = { path = "crates/andromix-core" }
+andromix-api = { path = "crates/andromix-api" }
+andromix-tools = { path = "crates/andromix-tools" }
+andromix-tui = { path = "crates/andromix-tui" }
+andromix-session = { path = "crates/andromix-session" }
+andromix-memory = { path = "crates/andromix-memory" }
+andromix-polyglot = { path = "crates/andromix-polyglot" }
+andromix-router = { path = "crates/andromix-router" }
+andromix-inference = { path = "crates/andromix-inference" }
+andromix-llama = { path = "crates/andromix-llama" }
+tokio = { workspace = true }
+futures = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+crossterm = { workspace = true }
+ratatui = { workspace = true }
+tui-textarea = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+chrono = { workspace = true }
+dirs = { workspace = true }
+tempfile = { workspace = true }
+base64 = { workspace = true }
+tokio-tungstenite = "0.28.0"
+futures-util = "0.3.32"
+rayon = "1.10.0"
+indicatif.workspace = true
+mimalloc = { version = "0.1", default-features = false }
+
+[profile.release]
+opt-level = 2
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

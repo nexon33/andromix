@@ -1,0 +1,16 @@
+[package]
+name = "andromix-build-optimizer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+andromix-api  = { path = "../andromix-api" }
+andromix-core = { path = "../andromix-core" }
+tokio    = { workspace = true }
+anyhow   = { workspace = true }
+serde    = { workspace = true }
+serde_json = { workspace = true }
+regex    = { workspace = true }
+tracing  = { workspace = true }
+async-trait = { workspace = true }
+chrono   = { workspace = true }

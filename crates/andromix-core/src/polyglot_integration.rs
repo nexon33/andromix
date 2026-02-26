@@ -1,0 +1,634 @@
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use tokio::process::Command;
+use uuid::Uuid;
+
+/// Integration layer between Andromix and nexon33/polyglot compiler
+#[derive(Debug, Clone)]
+pub struct PolyglotIntegration {
+    pub integration_id: String,
+    pub polyglot_binary_path: PathBuf,
+    pub active_poly_files: HashMap<String, PolyFile>,
+    pub build_cache: HashMap<String, BuildArtifact>,
+    pub privacy_config: PrivacyConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PolyFile {
+    pub file_id: String,
+    pub file_path: PathBuf,
+    pub content: String,
+    pub language_blocks: Vec<LanguageBlock>,
+    pub verified_functions: Vec<VerifiedFunction>,
+    pub dependencies: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LanguageBlock {
+    pub block_id: String,
+    pub language: PolyLanguage,
+    pub content: String,
+    pub start_line: usize,
+    pub end_line: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum PolyLanguage {
+    Rust,
+    JavaScript,
+    Python,
+    Html,
+    Css,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifiedFunction {
+    pub function_name: String,
+    pub privacy_mode: PrivacyMode,
+    pub proof_system: ProofSystem,
+    pub verification_key: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum PrivacyMode {
+    None,          // Regular execution
+    Private,       // Full zero-knowledge mode
+    PrivateInputs, // Visible output, hidden inputs
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum ProofSystem {
+    Groth16,
+    Plonk,
+    Stark,
+    Bulletproofs,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BuildArtifact {
+    pub artifact_id: String,
+    pub target: BuildTarget,
+    pub output_path: PathBuf,
+    pub size_bytes: u64,
+    pub build_time: chrono::DateTime<chrono::Utc>,
+    pub verification_proofs: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum BuildTarget {
+    Browser, // .wasm + HTML
+    Linux,   // ELF binary
+    Windows, // .exe
+    Android, // .apk
+    Wasm,    // .wasm component
+    Native,  // Platform native
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PrivacyConfig {
+    pub homomorphic_encryption: bool,
+    pub encryption_scheme: EncryptionScheme,
+    pub proof_generation: bool,
+    pub private_inference: bool,
+    pub decentralized_compute: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum EncryptionScheme {
+    CKKS, // Lattice-based HE for approximate numbers
+    BFV,  // Lattice-based HE for exact integers
+    BGV,  // Brakerski-Gentry-Vaikuntanathan
+    SEAL, // Microsoft SEAL library
+}
+
+impl PolyglotIntegration {
+    pub fn new(polyglot_binary_path: PathBuf) -> Self {
+        Self {
+            integration_id: Uuid::new_v4().to_string(),
+            polyglot_binary_path,
+            active_poly_files: HashMap::new(),
+            build_cache: HashMap::new(),
+            privacy_config: PrivacyConfig {
+                homomorphic_encryption: true,
+                encryption_scheme: EncryptionScheme::CKKS,
+                proof_generation: true,
+                private_inference: true,
+                decentralized_compute: false, // Start with local compute
+            },
+        }
+    }
+
+    /// Create a new .poly file for Agent Teams coordination
+    pub async fn create_agent_team_poly_file(
+        &mut self,
+        team_id: &str,
+        project_name: &str,
+    ) -> Result<String> {
+        let file_id = Uuid::new_v4().to_string();
+        let file_path = PathBuf::from(format!(
+            "~/.andromix/poly/{}/team_{}.poly",
+            project_name, team_id
+        ));
+
+        // Generate .poly file content with Agent Teams coordination code
+        let content = self.generate_agent_team_poly_content(team_id, project_name)?;
+
+        let poly_file = PolyFile {
+            file_id: file_id.clone(),
+            file_path: file_path.clone(),
+            content: content.clone(),
+            language_blocks: self.parse_language_blocks(&content)?,
+            verified_functions: Vec::new(),
+            dependencies: vec!["std".to_string(), "andromix".to_string()],
+        };
+
+        // Write the file
+        tokio::fs::create_dir_all(file_path.parent().unwrap()).await?;
+        tokio::fs::write(&file_path, &content).await?;
+
+        self.active_poly_files.insert(file_id.clone(), poly_file);
+
+        tracing::info!(
+            "Created Agent Teams .poly file: {} for team {}",
+            file_path.display(),
+            team_id
+        );
+
+        Ok(file_id)
+    }
+
+    /// Generate .poly file content for Agent Teams coordination
+    fn generate_agent_team_poly_content(
+        &self,
+        team_id: &str,
+        project_name: &str,
+    ) -> Result<String> {
+        let content = format!(
+            r#"
+// Agent Teams Coordination - Generated by Andromix
+// Team: {team_id}
+// Project: {project_name}
+
+use * from "./andromix/agent_teams.poly"
+
+#[rust]
+pub struct AgentTeamCoordinator {{
+    pub team_id: String,
+    pub project_name: String,
+    pub task_queue: Vec<Task>,
+    pub coordination_state: CoordinationState,
+}}
+
+#[verified(private_inputs)]
+impl AgentTeamCoordinator {{
+    pub fn new(team_id: String, project_name: String) -> Self {{
+        Self {{
+            team_id,
+            project_name,
+            task_queue: Vec::new(),
+            coordination_state: CoordinationState::Active,
+        }}
+    }}
+
+    pub fn distribute_tasks(&mut self) -> Verified<Vec<TaskAssignment>> {{
+        // Private task distribution using homomorphic encryption
+        let assignments = self.task_queue
+            .iter()
+            .map(|task| self.assign_optimal_agent(task))
+            .collect();
+
+        Verified::new(assignments)
+    }}
+
+    #[verified(private)]
+    fn assign_optimal_agent(&self, task: &Task) -> TaskAssignment {{
+        // Zero-knowledge agent selection algorithm
+        TaskAssignment {{
+            task_id: task.id.clone(),
+            agent_id: self.select_best_agent(task),
+            priority: task.priority,
+        }}
+    }}
+}}
+
+#[javascript]
+function coordinateRealTime() {{
+    // Real-time coordination using JS for WebSocket/WebRTC
+    const socket = new WebSocket('ws://localhost:8080/coordination');
+
+    socket.onmessage = (event) => {{
+        const coordination_data = JSON.parse(event.data);
+        updateTeamState(coordination_data);
+    }};
+
+    return {{
+        sendTaskUpdate: (task_id, status) => {{
+            socket.send(JSON.stringify({{
+                type: 'task_update',
+                task_id,
+                status,
+                timestamp: Date.now()
+            }}));
+        }}
+    }};
+}}
+
+#[python]
+def analyze_team_performance(task_history, agent_metrics):
+    """Analyze team performance using ML"""
+    import numpy as np
+    from sklearn.cluster import KMeans
+
+    # Convert task completion data to performance metrics
+    performance_matrix = np.array([
+        [agent['speed'], agent['accuracy'], agent['collaboration']]
+        for agent in agent_metrics.values()
+    ])
+
+    # Cluster agents by performance characteristics
+    kmeans = KMeans(n_clusters=3)
+    clusters = kmeans.fit_predict(performance_matrix)
+
+    return {{
+        'performance_clusters': clusters.tolist(),
+        'optimal_assignments': recommend_assignments(clusters, task_history),
+        'team_efficiency': calculate_efficiency(performance_matrix)
+    }}
+
+#[verified(private)]
+fn process_encrypted_data(encrypted_input: Vec<u8>) -> Verified<ProcessingResult> {{
+    // Process data without decryption using CKKS homomorphic encryption
+    let computation_result = homomorphic_compute(encrypted_input);
+    Verified::new(ProcessingResult {{
+        output: computation_result,
+        proof: generate_zk_proof(),
+    }})
+}}
+
+#[html]
+<div id="agent-teams-dashboard">
+    <h2>Agent Teams Coordination Dashboard</h2>
+    <div id="task-queue"></div>
+    <div id="agent-status"></div>
+    <div id="performance-metrics"></div>
+</div>
+
+#[css]
+#agent-teams-dashboard {{
+    font-family: 'Monaco', monospace;
+    background: #0a0a0a;
+    color: #00ff00;
+    padding: 20px;
+    border-radius: 8px;
+}}
+
+.task-item {{
+    background: rgba(0, 255, 0, 0.1);
+    border: 1px solid #00ff00;
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 4px;
+}}
+
+.agent-online {{
+    color: #00ff00;
+}}
+
+.agent-offline {{
+    color: #ff4444;
+}}
+"#,
+            team_id = team_id,
+            project_name = project_name
+        );
+
+        Ok(content)
+    }
+
+    /// Parse language blocks from .poly file content
+    fn parse_language_blocks(&self, content: &str) -> Result<Vec<LanguageBlock>> {
+        let mut blocks = Vec::new();
+        let lines: Vec<&str> = content.lines().collect();
+
+        let mut current_language = None;
+        let mut current_content = String::new();
+        let mut start_line = 0;
+
+        for (line_num, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+
+            // Check for language block markers
+            if trimmed.starts_with("#[") && trimmed.ends_with("]") {
+                // Save previous block if any
+                if let Some(lang) = current_language {
+                    blocks.push(LanguageBlock {
+                        block_id: Uuid::new_v4().to_string(),
+                        language: lang,
+                        content: current_content.trim().to_string(),
+                        start_line,
+                        end_line: line_num - 1,
+                    });
+                }
+
+                // Start new block
+                let lang_str = &trimmed[2..trimmed.len() - 1];
+                current_language = match lang_str {
+                    "rust" | "rs" => Some(PolyLanguage::Rust),
+                    "javascript" | "js" => Some(PolyLanguage::JavaScript),
+                    "python" | "py" => Some(PolyLanguage::Python),
+                    "html" => Some(PolyLanguage::Html),
+                    "css" => Some(PolyLanguage::Css),
+                    _ => None,
+                };
+
+                current_content.clear();
+                start_line = line_num + 1;
+            } else if current_language.is_some() {
+                current_content.push_str(line);
+                current_content.push('\n');
+            }
+        }
+
+        // Save final block
+        if let Some(lang) = current_language {
+            blocks.push(LanguageBlock {
+                block_id: Uuid::new_v4().to_string(),
+                language: lang,
+                content: current_content.trim().to_string(),
+                start_line,
+                end_line: lines.len() - 1,
+            });
+        }
+
+        Ok(blocks)
+    }
+
+    /// Build .poly file using nexon33/polyglot compiler
+    pub async fn build_poly_file(&mut self, file_id: &str, target: BuildTarget) -> Result<String> {
+        let poly_file = self
+            .active_poly_files
+            .get(file_id)
+            .ok_or_else(|| anyhow::anyhow!("Poly file {} not found", file_id))?;
+
+        let artifact_id = Uuid::new_v4().to_string();
+        let output_path = self.get_output_path(&artifact_id, &target);
+
+        // Build command for polyglot compiler
+        let target_str = match target {
+            BuildTarget::Browser => "browser",
+            BuildTarget::Linux => "linux",
+            BuildTarget::Windows => "windows",
+            BuildTarget::Android => "apk",
+            BuildTarget::Wasm => "wasm",
+            BuildTarget::Native => {
+                if cfg!(target_os = "linux") {
+                    "linux"
+                } else if cfg!(target_os = "windows") {
+                    "windows"
+                } else if cfg!(target_os = "macos") {
+                    "macos"
+                } else {
+                    "linux"
+                }
+            }
+        };
+
+        let mut cmd = Command::new(&self.polyglot_binary_path);
+        cmd.arg("build")
+            .arg(&poly_file.file_path)
+            .arg("--target")
+            .arg(target_str)
+            .arg("--output")
+            .arg(&output_path);
+
+        // Add privacy flags if enabled
+        if self.privacy_config.homomorphic_encryption {
+            cmd.arg("--homomorphic-encryption");
+        }
+
+        if self.privacy_config.proof_generation {
+            cmd.arg("--generate-proofs");
+        }
+
+        let output = cmd.output().await?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            anyhow::bail!("Polyglot build failed: {}", stderr);
+        }
+
+        let artifact = BuildArtifact {
+            artifact_id: artifact_id.clone(),
+            target,
+            output_path: output_path.clone(),
+            size_bytes: tokio::fs::metadata(&output_path).await?.len(),
+            build_time: chrono::Utc::now(),
+            verification_proofs: self
+                .extract_verification_proofs(&output)
+                .unwrap_or_default(),
+        };
+
+        self.build_cache.insert(artifact_id.clone(), artifact);
+
+        tracing::info!(
+            "Built .poly file {} to {} target: {}",
+            poly_file.file_path.display(),
+            target_str,
+            output_path.display()
+        );
+
+        Ok(artifact_id)
+    }
+
+    /// Execute inline js! macro using polyglot
+    pub async fn execute_js_macro(&self, js_code: &str) -> Result<serde_json::Value> {
+        // Create temporary .poly file with JS block
+        let temp_content = format!(
+            r#"
+#[javascript]
+{js_code}
+"#
+        );
+
+        let temp_file = std::env::temp_dir().join(format!("andromix_js_{}.poly", Uuid::new_v4()));
+        tokio::fs::write(&temp_file, &temp_content).await?;
+
+        // Execute using polyglot
+        let output = Command::new(&self.polyglot_binary_path)
+            .arg("run")
+            .arg(&temp_file)
+            .output()
+            .await?;
+
+        // Clean up
+        let _ = tokio::fs::remove_file(&temp_file).await;
+
+        if output.status.success() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let result: serde_json::Value = serde_json::from_str(&stdout)
+                .unwrap_or_else(|_| serde_json::Value::String(stdout.to_string()));
+            Ok(result)
+        } else {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            anyhow::bail!("JavaScript execution failed: {}", stderr);
+        }
+    }
+
+    /// Execute inline py! macro using polyglot
+    pub async fn execute_py_macro(&self, py_code: &str) -> Result<serde_json::Value> {
+        let temp_content = format!(
+            r#"
+#[python]
+{py_code}
+"#
+        );
+
+        let temp_file = std::env::temp_dir().join(format!("andromix_py_{}.poly", Uuid::new_v4()));
+        tokio::fs::write(&temp_file, &temp_content).await?;
+
+        let output = Command::new(&self.polyglot_binary_path)
+            .arg("run")
+            .arg(&temp_file)
+            .output()
+            .await?;
+
+        let _ = tokio::fs::remove_file(&temp_file).await;
+
+        if output.status.success() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let result: serde_json::Value = serde_json::from_str(&stdout)
+                .unwrap_or_else(|_| serde_json::Value::String(stdout.to_string()));
+            Ok(result)
+        } else {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            anyhow::bail!("Python execution failed: {}", stderr);
+        }
+    }
+
+    /// Extract verification proofs from build output
+    fn extract_verification_proofs(&self, output: &std::process::Output) -> Option<Vec<String>> {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let mut proofs = Vec::new();
+
+        // Parse verification proofs from polyglot output
+        for line in stdout.lines() {
+            if line.contains("verification_proof:") {
+                if let Some(proof) = line.split(':').nth(1) {
+                    proofs.push(proof.trim().to_string());
+                }
+            }
+        }
+
+        if proofs.is_empty() {
+            None
+        } else {
+            Some(proofs)
+        }
+    }
+
+    fn get_output_path(&self, artifact_id: &str, target: &BuildTarget) -> PathBuf {
+        let extension = match target {
+            BuildTarget::Browser => "wasm",
+            BuildTarget::Linux => "",
+            BuildTarget::Windows => "exe",
+            BuildTarget::Android => "apk",
+            BuildTarget::Wasm => "wasm",
+            BuildTarget::Native => {
+                if cfg!(windows) {
+                    "exe"
+                } else {
+                    ""
+                }
+            }
+        };
+
+        let mut path = std::env::temp_dir().join(format!("andromix_build_{}", artifact_id));
+        if !extension.is_empty() {
+            path.set_extension(extension);
+        }
+        path
+    }
+
+    /// Get polyglot compiler version and capabilities
+    pub async fn get_polyglot_info(&self) -> Result<PolyglotInfo> {
+        let output = Command::new(&self.polyglot_binary_path)
+            .arg("--version")
+            .output()
+            .await?;
+
+        let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
+
+        Ok(PolyglotInfo {
+            version,
+            supported_languages: vec![
+                PolyLanguage::Rust,
+                PolyLanguage::JavaScript,
+                PolyLanguage::Python,
+                PolyLanguage::Html,
+                PolyLanguage::Css,
+            ],
+            privacy_features: vec![
+                "CKKS Homomorphic Encryption".to_string(),
+                "Zero-Knowledge Proofs".to_string(),
+                "Private Neural Network Inference".to_string(),
+                "Verified Execution".to_string(),
+            ],
+            build_targets: vec![
+                BuildTarget::Browser,
+                BuildTarget::Linux,
+                BuildTarget::Windows,
+                BuildTarget::Android,
+                BuildTarget::Wasm,
+                BuildTarget::Native,
+            ],
+        })
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PolyglotInfo {
+    pub version: String,
+    pub supported_languages: Vec<PolyLanguage>,
+    pub privacy_features: Vec<String>,
+    pub build_targets: Vec<BuildTarget>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn test_poly_file_creation() {
+        let mut integration = PolyglotIntegration::new(PathBuf::from("polyglot"));
+
+        let file_id = integration
+            .create_agent_team_poly_file("team_001", "test_project")
+            .await
+            .unwrap();
+
+        assert!(integration.active_poly_files.contains_key(&file_id));
+    }
+
+    #[test]
+    fn test_language_block_parsing() {
+        let integration = PolyglotIntegration::new(PathBuf::from("polyglot"));
+        let content = r#"
+#[rust]
+fn hello() -> String {
+    "Hello".to_string()
+}
+
+#[javascript]
+function world() {
+    return "World";
+}
+"#;
+
+        let blocks = integration.parse_language_blocks(content).unwrap();
+        assert_eq!(blocks.len(), 2);
+        assert!(matches!(blocks[0].language, PolyLanguage::Rust));
+        assert!(matches!(blocks[1].language, PolyLanguage::JavaScript));
+    }
+}

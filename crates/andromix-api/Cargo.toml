@@ -1,0 +1,18 @@
+[package]
+name = "andromix-api"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+andromix-core = { path = "../andromix-core" }
+reqwest = { workspace = true }
+eventsource-stream = { workspace = true }
+futures = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+bytes = "1"
+async-trait = { workspace = true }
+uuid = { workspace = true }

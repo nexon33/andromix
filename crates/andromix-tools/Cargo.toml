@@ -1,0 +1,28 @@
+[package]
+name = "andromix-tools"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+andromix-core = { path = "../andromix-core" }
+andromix-tui = { path = "../andromix-tui" }
+andromix-memory = { path = "../andromix-memory" }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+globset = { workspace = true }
+grep-regex = { workspace = true }
+grep-searcher = { workspace = true }
+grep-matcher = { workspace = true }
+ignore = { workspace = true }
+walkdir = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+regex = { workspace = true }
+chrono = { workspace = true }
+base64.workspace = true
+
+[dev-dependencies]
+tempfile = "3.0"
